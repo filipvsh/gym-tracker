@@ -1,0 +1,9 @@
+{
+  "name": "gym-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "version": "node tools/version.mjs"
+  }
+}

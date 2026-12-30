@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:8765; base-uri 'none'; form-action 'none'">
+<title>WHOOP verbinden</title>
+<style>
+body{background:#0d0e10;color:#f3f4f6;font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:34em;margin:0 auto;padding:40px 20px}
+a{color:#c8ff3d}
+</style>
+</head>
+<body>
+<h1>WHOOP verbinden</h1>
+<p id="stand">Einen Moment, die Antwort geht an deinen Mac …</p>
+<div id="hilfe" hidden>
+  <p>Der Mac antwortet nicht. So klappt es:</p>
+  <ol>
+    <li>Öffne diese Seite auf demselben Mac, auf dem du den Befehl gestartet hast, nicht auf dem Handy.</li>
+    <li>Im Terminal muss <code>node sync/gym-sync.mjs whoop</code> noch laufen. Falls nicht, starte ihn neu.</li>
+    <li>Manche Browser blockieren die Prüfung. Dann hilft dieser Link: <a id="weiter" rel="noreferrer">Antwort an den Mac weitergeben</a></li>
+  </ol>
+</div>
+<noscript><p>Bitte JavaScript einschalten und die Seite neu laden.</p></noscript>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), p = new URLSearchParams();
+  ['code', 'state', 'error'].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
+  history.replaceState(null, '', location.pathname);
+  var stand = document.getElementById('stand');
+  if (!p.get('code') && !p.get('error')) { stand.textContent = 'Hier ist nichts zu tun. Diese Seite wird nur beim Verbinden von WHOOP gebraucht.'; return; }
+  var ziel = 'http://127.0.0.1:8765/callback?' + p.toString();
+  document.getElementById('weiter').href = ziel;
+  function hilfe() { stand.hidden = true; document.getElementById('hilfe').hidden = false; }
+  var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 2500);
+  fetch('http://127.0.0.1:8765/ping', { mode: 'no-cors', signal: ctl.signal, referrerPolicy: 'no-referrer' })
+    .then(function () { location.replace(ziel); }, hilfe);
+})();
+</script>
+</body>
+</html>
