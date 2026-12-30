@@ -56,20 +56,12 @@ export function hbars(rows, unit) {
   return `<div class="hb">${rows.map(([n, v]) => `<div><span>${esc(n)}</span><i><b style="width:${v / max * 100}%"></b></i><em>${fmtNum(v, 1)}</em></div>`).join('')}</div><p class="dim sm">${esc(unit)}</p>`;
 }
 
-// Dein Gebirge: jeder Gipfel ist eine Woche, die Höhe sind ihre Höhenmeter. Der letzte Gipfel wächst gerade.
-export function gebirge(ws) {
-  const W = 390, H = 210, base = 196, n = ws.length, max = Math.max(300, ...ws.map(w => w.hm)), rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-  const px = i => 14 + i * (W - 44) / (n - 1), py = i => base - 8 - ws[i].hm / max * 104;
-  let d = `M0 ${H}L0 ${base - 6}`; const caps = [];
-  for (let i = 0; i < n; i++) {
-    const x = px(i), y = py(i), prev = i ? px(i - 1) : -14, vx = (x + prev) / 2 + (rnd(i) - 0.5) * 6, vy = base - 4 - (i ? Math.min(ws[i].hm, ws[i - 1].hm) : 0) / max * 46;
-    d += `L${vx.toFixed(1)} ${vy.toFixed(1)}`; const sx = vx + (x - vx) * 0.55, sy = vy + (y - vy) * (0.48 + rnd(i + 40) * 0.2);
-    d += `L${sx.toFixed(1)} ${sy.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`;
-    if (ws[i].hm > max * 0.18) { const c = Math.min(20, (base - y) * 0.22), w = c * 0.55; caps.push(`<path d="M${x} ${y}l${-w} ${c}l${w * 0.5} ${-c * 0.28}l${w * 0.4} ${c * 0.4}l${w * 0.45} ${-c * 0.42}l${w * 0.55} ${c * 0.3}Z" fill="${i === n - 1 ? 'var(--schein)' : '#dfe9f7'}"/>`); }
-  }
-  const lx = px(n - 1), ly = py(n - 1); d += `L${W} ${base - 10}L${W} ${H}Z`;
-  const far = `M0 ${H}L0 128 38 104 66 122 104 88 140 116 176 96 214 124 258 82 292 112 330 92 362 118 390 102L390 ${H}Z`;
-  return `<svg class="berge" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${far}" fill="#1c2c4c" opacity=".75"/><path d="${d}" fill="#0a1222"/>${caps.join('')}${ws[n - 1].hm ? `<circle class="puls" cx="${lx}" cy="${ly}" r="5"/><circle cx="${lx}" cy="${ly}" r="3.5" fill="var(--schein)"/>` : ''}</svg>`;
+// Höhenprofil der letzten Wochen: jeder Punkt ist eine Woche, der letzte wächst gerade.
+export function profil(ws) {
+  const W = 358, H = 104, T = 10, B = 82, n = ws.length, max = Math.max(300, ...ws.map(w => w.hm));
+  const p = ws.map((w, i) => [2 + i * (W - 10) / (n - 1), B - w.hm / max * (B - T)]), [lx, ly] = p[n - 1];
+  const d = p.map(([x, y], i) => { if (!i) return `M${x.toFixed(1)} ${y.toFixed(1)}`; const [a, b] = p[i - 1], m = ((a + x) / 2).toFixed(1); return `C${m} ${b.toFixed(1)} ${m} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; }).join('');
+  return `<svg class="profil" viewBox="0 0 ${W} ${H}" role="img" aria-label="Höhenmeter der letzten ${n} Wochen"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--schnee)" stop-opacity=".2"/><stop offset="1" stop-color="var(--schnee)" stop-opacity="0"/></linearGradient></defs><path d="${d}L${lx.toFixed(1)} ${B}L2 ${B}Z" fill="url(#pf)"/><line class="grid" x1="0" x2="${W}" y1="${B}" y2="${B}"/><path d="${d}" fill="none" stroke="var(--schnee)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.5" fill="var(--glut)" stroke="var(--nacht)" stroke-width="2"/><text class="ax" x="0" y="${H - 4}">${fmtDate(ws[0].week)}</text><text class="ax" x="${W}" y="${H - 4}" text-anchor="end">diese Woche</text></svg>`;
 }
 
 export function bindCharts(root) {

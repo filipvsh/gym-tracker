@@ -27,14 +27,14 @@ try {
   await page.goto(url, { waitUntil: 'load' }); await page.waitForSelector('.himmel'); await wait(200);
   s = await S(); ok(s?.log.length === 1 && s.log[0].items[0].sets[0].w === 80, 'Übernahme aus Version 1'); ok(await page.evaluate(() => !!localStorage.getItem('gym.v1')), 'alte Daten bleiben liegen');
   await shot('01-heute'); await quer('Heute');
-  await klick('[data-a=feel]', 'Bock'); await klick('[data-a=hm-info]'); await quer('Gebirge'); await shot('02-gebirge'); await klick('[data-a=sheet-zu]');
+  await klick('[data-a=feel]', 'Bock'); await klick('[data-a=hm-info]'); await quer('Höhenmeter'); await shot('02-hoehenmeter'); await klick('[data-a=sheet-zu]');
   // Oberkörper
   await klick('[data-a=start]', 'Oberkörper'); await quer('Session'); await shot('03-session-leer'); await klick('[data-a=add]', 'Bankdrücken'); await wait(500); await shot('04-bank');
   let v = await page.evaluate(() => [document.querySelector('#in-w').value, document.querySelector('.innen').innerText]); ok(v[0] === '82,5', 'Vorschlag 82,5, ist ' + v[0]); ok(v[1].includes('Letztes Mal'), 'Letztes Mal fehlt');
   await klick('[data-a=warmup]'); ok((await S()).cur.items[0].sets.filter(x => x.t === 'w').length === 3, 'Aufwärmsätze'); for (let i = 0; i < 3; i++) await klick('[data-a=set-done]');
   await klick('[data-a=step][data-f=w][data-d="2.5"]'); await klick('[data-a=set-done]'); s = await S(); ok(s.cur.items[0].sets[3].w === 85 && s.cur.items[0].sets[3].done && s.cur.items[0].sets[4].w === 85, 'Satz mit 85 kg, nächster zieht mit'); ok(s.cur.rest?.dur === 120, 'Pause läuft'); await wait(300); await shot('05-pause'); await quer('Pause');
   await klick('[data-a=rest-plus]'); await klick('[data-a=rest-weg]'); await tippe('#in-w', '87,5'); await tippe('#in-r', '3'); await klick('[data-a=set-done]'); s = await S(); ok(s.cur.items[0].sets[4].w === 87.5 && s.cur.items[0].sets[4].r === 3, 'getippt 87,5 × 3');
-  await klick('[data-a=set-edit]', '87,5'); await tippe('#in-w', '20'); await klick('[data-a=set-cancel]'); ok((await S()).cur.items[0].sets[4].w === 87.5, 'Abbrechen stellt den Satz zurück');
+  await klick('[data-a=set-edit]', '87,5'); await tippe('#in-w', '20'); await klick('[data-a=set-cancel]'); ok((await S()).cur.items[0].sets[4].w === 87.5, 'Abbrechen stellt den Satz zurück'); await klick('[data-a=set-edit]', '87,5'); await tippe('#in-w', '102,5'); ok(await page.evaluate(() => { const e = document.querySelector('#in-w'), c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText('102,5').width <= e.clientWidth; }), '102,5 passt ins Feld'); await klick('[data-a=set-cancel]');
   await klick('[data-a=set-edit]', '87,5'); await tippe('#in-r', '4'); await klick('[data-a=set-done]'); s = await S(); ok(s.cur.items[0].sets[4].r === 4 && s.cur.items[0].editSet == null, 'Satz ändern');
   await klick('[data-a=rest-weg]'); await klick('[data-a=set-skip]'); await klick('[data-a=set-add]'); await klick('[data-a=set-skip]'); await klick('[data-a=ex-info]'); await wait(300); await shot('06-verlauf-uebung'); await quer('Übung'); await klick('[data-a=sheet-zu]');
   // Neu laden mitten in der Session

@@ -1,6 +1,6 @@
 // Aus dem Speicher zuerst: im Gym mit schlechtem Netz startet die App sofort. Neue Versionen lädt sie im Hintergrund.
-const C = 'gym-ec95f31009';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png', 'css/app.css', 'css/LeagueGothic.woff2', 'js/app.js', 'js/ui.js', 'js/views.js', 'js/charts.js', 'js/calc.js', 'js/abi.js', 'js/coach.js', 'js/exercises.js', 'js/plan.js', 'js/store.js', 'js/timer.js', 'js/files.js', 'js/fach.js', 'js/match.js'];
+const C = 'gym-13ea41b92a';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png', 'css/app.css', 'js/app.js', 'js/ui.js', 'js/views.js', 'js/charts.js', 'js/calc.js', 'js/abi.js', 'js/coach.js', 'js/exercises.js', 'js/plan.js', 'js/store.js', 'js/timer.js', 'js/files.js', 'js/fach.js', 'js/match.js'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const old = await caches.has('gym-v1'), c = await caches.open(C);
   await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); if (old) await self.skipWaiting();
